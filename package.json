@@ -1,0 +1,190 @@
+{
+  "name": "lae",
+  "displayName": "laravel-ai-extension",
+  "description": "",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.105.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:laeSidebarView",
+    "onCommand:lae.selectProvider",
+    "onCommand:lae.askSelection",
+    "onStartupFinished",
+    "onCommand:lae.generateController",
+    "onCommand:lae.generateModel",
+    "onCommand:lae.explainLaravelCode",
+    "onCommand:lae.convertToResourceController",
+    "onCommand:lae.generateApiResource",
+    "onCommand:lae.writeValidationRules",
+    "onCommand:lae.fixLaravelError",
+    "onCommand:lae.insertAICode",
+    "onCommand:lae.testProviders",
+    "onLanguage:php",
+    "onLanguage:blade",
+    "onLanguage:javascript",
+    "onLanguage:typescript"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "laeSidebar",
+          "title": "Laravel AI",
+          "icon": "media/icon.png"
+        }
+      ]
+    },
+    "views": {
+      "laeSidebar": [
+        {
+          "id": "laeSidebarView",
+          "name": "Laravel Tools",
+          "type": "webview",
+          "icon": "media/icon.png"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "lae.selectProvider",
+        "title": "LAE: Select AI Provider"
+      },
+      {
+        "command": "lae.askSelection",
+        "title": "LAE: Ask AI (selection)"
+      },
+      {
+        "command": "lae.triggerAICompletion",
+        "title": "LAE: Trigger AI Code Completion"
+      },
+      {
+        "command": "lae.testInlineCompletion",
+        "title": "LAE: Test Inline Completion"
+      },
+      {
+        "command": "lae.generateController",
+        "title": "LAE: Generate Laravel Controller"
+      },
+      {
+        "command": "lae.generateModel",
+        "title": "LAE: Generate Laravel Model + Migration"
+      },
+      {
+        "command": "lae.explainLaravelCode",
+        "title": "LAE: Explain Laravel Code"
+      },
+      {
+        "command": "lae.convertToResourceController",
+        "title": "LAE: Convert Controller to Resource Controller"
+      },
+      {
+        "command": "lae.generateApiResource",
+        "title": "LAE: Generate API Resource + Request Class"
+      },
+      {
+        "command": "lae.writeValidationRules",
+        "title": "LAE: Write Laravel Validation Rules"
+      },
+      {
+        "command": "lae.fixLaravelError",
+        "title": "LAE: Fix Laravel Error"
+      },
+      {
+        "command": "lae.insertAICode",
+        "title": "LAE: Insert AI-Generated Code"
+      },
+      {
+        "command": "lae.generateView",
+        "title": "LAE: Generate Laravel View"
+      },
+      {
+        "command": "lae.testProviders",
+        "title": "LAE: Test AI Providers"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "lae.triggerAICompletion",
+        "key": "ctrl+shift+space",
+        "mac": "cmd+shift+space",
+        "when": "editorTextFocus"
+      }
+    ],
+    "configuration": {
+      "type": "object",
+      "title": "Laravel AI Extension",
+      "properties": {
+        "lae.defaultProvider": {
+          "type": "string",
+          "description": "Default AI provider id",
+          "default": "openai"
+        },
+        "lae.inlineCompletions.enabled": {
+          "type": "boolean",
+          "description": "Enable AI-powered inline code completions",
+          "default": true
+        },
+        "lae.inlineCompletions.debounceMs": {
+          "type": "number",
+          "description": "Delay in milliseconds before triggering completions (lower = more responsive)",
+          "default": 150,
+          "minimum": 50,
+          "maximum": 1000
+        },
+        "lae.inlineCompletions.maxLines": {
+          "type": "number",
+          "description": "Maximum number of lines to include in a completion",
+          "default": 10,
+          "minimum": 1,
+          "maximum": 50
+        },
+        "lae.providers.openai.apiKey": {
+          "type": "string",
+          "description": "OpenAI API Key",
+          "default": ""
+        },
+        "lae.providers.claude.apiKey": {
+          "type": "string",
+          "description": "Anthropic Claude API Key",
+          "default": ""
+        },
+        "lae.providers.gemini.apiKey": {
+          "type": "string",
+          "description": "Google Gemini API Key",
+          "default": ""
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "compile": "webpack",
+    "watch": "webpack --watch",
+    "package": "webpack --mode production --devtool hidden-source-map",
+    "compile-tests": "tsc -p . --outDir out",
+    "watch-tests": "tsc -p . -w --outDir out",
+    "pretest": "npm run compile-tests && npm run compile && npm run lint",
+    "lint": "eslint src",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.105.0",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "22.x",
+    "@typescript-eslint/eslint-plugin": "^8.45.0",
+    "@typescript-eslint/parser": "^8.45.0",
+    "eslint": "^9.36.0",
+    "typescript": "^5.9.3",
+    "ts-loader": "^9.5.4",
+    "webpack": "^5.102.0",
+    "webpack-cli": "^6.0.1",
+    "@vscode/test-cli": "^0.0.11",
+    "@vscode/test-electron": "^2.5.2"
+  }
+}

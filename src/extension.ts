@@ -18,8 +18,8 @@ import { registerChatWithAllProvidersCommand } from './commands/chatWithAllProvi
 import { registerAICompletionProvider } from './aiCompletionProvider';
 import { registerGenerateViewCommand } from "./commands/generateView";
 import { registerTestProvidersCommand } from './commands/testProviders';
+import { registerGenerateTestsCommand } from './commands/generateTests';
 export async function activate(context: vscode.ExtensionContext) {
-  
   const pm = new ProviderManager(context);
 
   // Register AI provider FIRST
@@ -46,10 +46,40 @@ export async function activate(context: vscode.ExtensionContext) {
   registerAskSelectionCommand(context, pm);
   registerInsertAICode(context, pm);
   registerChatWithAllProvidersCommand(context, pm);
-  registerAICompletionProvider(context, pm);
+  // Register AI completion provider
+  const aiProvider = registerAICompletionProvider(context, pm);
+
+  // Register command to show completions in quick pick
+  const showCompletionsCommand = vscode.commands.registerCommand('lae.showCompletionOptions', async () => {
+    const editor = vscode.window.activeTextEditor;
+    if (!editor) {
+      vscode.window.showInformationMessage('No active editor');
+      return;
+    }
+
+    const completions = await aiProvider.getCompletionsForQuickPick(editor.document, editor.selection.active);
+
+    if (completions.length === 0) {
+      vscode.window.showInformationMessage('No AI completions available');
+      return;
+    }
+
+    const selected = await vscode.window.showQuickPick(completions, {
+      placeHolder: 'Select AI completion to insert'
+    });
+
+    if (selected) {
+      const edit = new vscode.WorkspaceEdit();
+      edit.insert(editor.document.uri, editor.selection.active, selected);
+      await vscode.workspace.applyEdit(edit);
+    }
+  });
+
+  context.subscriptions.push(showCompletionsCommand);
+
   registerGenerateViewCommand(context, pm);
   registerTestProvidersCommand(context, pm);
-  
+  registerGenerateTestsCommand(context, pm);
 
   // Register webview sidebar LAST
   const sidebarProvider = new LaravelSidebarProvider(context, pm);
@@ -59,8 +89,6 @@ export async function activate(context: vscode.ExtensionContext) {
   );
   
   context.subscriptions.push(sidebarDisposable);
-  
-  console.log('Sidebar registered with viewType:', LaravelSidebarProvider.viewType);
 }
 
 export function deactivate() {}

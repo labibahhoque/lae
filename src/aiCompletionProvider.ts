@@ -169,7 +169,7 @@ export class AICompletionProvider implements vscode.InlineCompletionItemProvider
       const validCompletions = results.filter((item): item is vscode.InlineCompletionItem => item !== null);
       console.log('LAE: Final completions count:', validCompletions.length);
 
-      return validCompletions.length > 0 ? new vscode.InlineCompletionList(validCompletions) : [];
+      return validCompletions;
 
     } catch (error) {
       console.error('LAE: Error providing AI completions:', error);
@@ -252,13 +252,31 @@ Completion (only the text to insert):`;
     let result = relevantLines.join('\n').trim();
 
     // Remove trailing semicolons or braces that might be incomplete
-    result = result.replace(/[;{}]\s*$/, '');
+    result = result.replace(/[;{}]+$/, '').trim();
 
     return result;
   }
+
+  // Public method to get completions for quick pick menu
+  public async getCompletionsForQuickPick(
+    document: vscode.TextDocument,
+    position: vscode.Position
+  ): Promise<string[]> {
+    const completions = await this.provideInlineCompletionItems(
+      document,
+      position,
+      {} as vscode.InlineCompletionContext,
+      {} as vscode.CancellationToken
+    );
+
+    if (Array.isArray(completions)) {
+      return completions.map(c => typeof c.insertText === 'string' ? c.insertText : c.insertText.value);
+    }
+    return [];
+  }
 }
 
-export function registerAICompletionProvider(context: vscode.ExtensionContext, pm: ProviderManager) {
+export function registerAICompletionProvider(context: vscode.ExtensionContext, pm: ProviderManager): AICompletionProvider {
   console.log('LAE: Registering AI completion provider');
   const provider = new AICompletionProvider(pm);
   
@@ -266,7 +284,7 @@ export function registerAICompletionProvider(context: vscode.ExtensionContext, p
   const statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
   statusBarItem.text = "$(robot) LAE";
   statusBarItem.tooltip = "Laravel AI Extension - Inline completions active";
-  statusBarItem.command = 'lae.testInlineCompletion';
+  statusBarItem.command = 'lae.showCompletionOptions';
   statusBarItem.show();
   context.subscriptions.push(statusBarItem);
 
@@ -350,4 +368,7 @@ export function registerAICompletionProvider(context: vscode.ExtensionContext, p
   });
 
   context.subscriptions.push(resetRateLimitsCommand);
+
+  return provider;
+  
 }

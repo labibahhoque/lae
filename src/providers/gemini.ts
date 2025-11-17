@@ -27,10 +27,7 @@ export class GeminiProvider implements AIProvider {
 
     // Try different model names in order of preference (newest/best first)
     const modelOptions = [
-      'gemini-1.5-flash',      // Latest fast model
-      'gemini-1.5-pro',        // Latest capable model
-      'gemini-pro',            // Legacy model
-      'gemini-pro-vision'      // Vision-capable legacy model
+       'gemini-2.0-flash', ,     // Latest fast model
     ];
 
     let lastError: Error | null = null;

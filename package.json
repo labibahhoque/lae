@@ -1,33 +1,37 @@
 {
   "name": "lae",
-  "displayName": "laravel-ai-extension",
-  "description": "",
+  "displayName": "Laravel AI Extension",
+  "description": "AI-powered Laravel development tools with support for OpenAI, Claude, and Gemini",
   "version": "0.0.1",
+  "publisher": "LabibahHoque",
   "engines": {
     "vscode": "^1.105.0"
   },
   "categories": [
-    "Other"
+    "Other",
+    "Programming Languages",
+    "Snippets"
   ],
+  "keywords": [
+    "laravel",
+    "php",
+    "ai",
+    "openai",
+    "claude",
+    "gemini",
+    "code-generation",
+    "autocomplete"
+  ],
+  "homepage": "https://github.com/labibahhoque/lae",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/labibahhoque/lae.git"
+  },
+  "bugs": {
+    "url": "https://github.com/labibahhoque/lae/issues"
+  },
   "activationEvents": [
-    "onStartupFinished",
-    "onView:laeSidebarView",
-    "onCommand:lae.selectProvider",
-    "onCommand:lae.askSelection",
-    "onStartupFinished",
-    "onCommand:lae.generateController",
-    "onCommand:lae.generateModel",
-    "onCommand:lae.explainLaravelCode",
-    "onCommand:lae.convertToResourceController",
-    "onCommand:lae.generateApiResource",
-    "onCommand:lae.writeValidationRules",
-    "onCommand:lae.fixLaravelError",
-    "onCommand:lae.insertAICode",
-    "onCommand:lae.testProviders",
-    "onLanguage:php",
-    "onLanguage:blade",
-    "onLanguage:javascript",
-    "onLanguage:typescript"
+    "onStartupFinished"
   ],
   "main": "./dist/extension.js",
   "contributes": {
@@ -106,6 +110,14 @@
       {
         "command": "lae.testProviders",
         "title": "LAE: Test AI Providers"
+      },
+      {
+        "command": "lae.generateTests",
+        "title": "LAE: Generate PHPUnit Tests"
+      },
+      {
+        "command": "lae.showCompletionOptions",
+        "title": "LAE: Show AI Completion Options"
       }
     ],
     "keybindings": [
@@ -174,17 +186,20 @@
     "test": "vscode-test"
   },
   "devDependencies": {
-    "@types/vscode": "^1.105.0",
     "@types/mocha": "^10.0.10",
     "@types/node": "22.x",
+    "@types/sinon": "^17.0.4",
+    "@types/vscode": "^1.105.0",
     "@typescript-eslint/eslint-plugin": "^8.45.0",
     "@typescript-eslint/parser": "^8.45.0",
-    "eslint": "^9.36.0",
-    "typescript": "^5.9.3",
-    "ts-loader": "^9.5.4",
-    "webpack": "^5.102.0",
-    "webpack-cli": "^6.0.1",
     "@vscode/test-cli": "^0.0.11",
-    "@vscode/test-electron": "^2.5.2"
+    "@vscode/test-electron": "^2.5.2",
+    "@vscode/vsce": "^3.7.0",
+    "eslint": "^9.36.0",
+    "sinon": "^21.0.0",
+    "ts-loader": "^9.5.4",
+    "typescript": "^5.9.3",
+    "webpack": "^5.102.0",
+    "webpack-cli": "^6.0.1"
   }
 }

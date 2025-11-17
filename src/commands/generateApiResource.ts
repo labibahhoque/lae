@@ -21,7 +21,17 @@ export function registerGenerateApiResourceCommand(context: vscode.ExtensionCont
       return;
     }
 
-    const prompt = `Generate a Laravel API Resource named ${resourceName} along with a corresponding Form Request class for validation. Include proper namespace and example rules.`;
+    const prompt = `Generate a Laravel API Resource named ${resourceName} along with a corresponding Form Request class for validation. Include proper namespace and example rules.
+
+Please provide both files in the following format:
+
+=== API RESOURCE ===
+[Complete API Resource class code here]
+
+=== FORM REQUEST ===
+[Complete Form Request class code here]
+
+Make sure both classes have proper namespaces and are ready to use in a Laravel application.`;
 
     // Generate code from all providers
     const codeOptions: Array<{provider: string, code: string}> = [];
@@ -62,16 +72,43 @@ export function registerGenerateApiResourceCommand(context: vscode.ExtensionCont
 
     const chosenOption = codeOptions[selected.index];
 
-      const ws = vscode.workspace.workspaceFolders![0].uri;
-      const resourceDir = vscode.Uri.joinPath(ws, 'app', 'Http', 'Resources');
-      await vscode.workspace.fs.createDirectory(resourceDir);
+    // Parse the response to separate Resource and Request code
+    const response = chosenOption.code;
+    const resourceMatch = response.match(/=== API RESOURCE ===([\s\S]*?)(?:=== FORM REQUEST ===|$)/);
+    const requestMatch = response.match(/=== FORM REQUEST ===([\s\S]*?)$/);
 
-      const resourceUri = vscode.Uri.joinPath(resourceDir, `${resourceName}.php`);
-      await vscode.workspace.fs.writeFile(resourceUri, Buffer.from(chosenOption.code, 'utf8'));
+    if (!resourceMatch || !requestMatch) {
+      vscode.window.showErrorMessage("Failed to parse generated code. Please try again.");
+      return;
+    }
 
-      vscode.window.showInformationMessage(`${resourceName}.php created in app/Http/Resources (from ${chosenOption.provider})`);
-      const doc = await vscode.workspace.openTextDocument(resourceUri);
-      await vscode.window.showTextDocument(doc);
+    const resourceCode = resourceMatch[1].trim();
+    const requestCode = requestMatch[1].trim();
+
+    // Extract request class name from the code (look for class declaration)
+    const requestClassMatch = requestCode.match(/class\s+(\w+)Request\s+extends\s+FormRequest/);
+    const requestClassName = requestClassMatch ? requestClassMatch[1] + 'Request' : `${resourceName.replace('Resource', '')}Request`;
+
+    const ws = vscode.workspace.workspaceFolders![0].uri;
+
+    // Create Resources directory and file
+    const resourceDir = vscode.Uri.joinPath(ws, 'app', 'Http', 'Resources');
+    await vscode.workspace.fs.createDirectory(resourceDir);
+    const resourceUri = vscode.Uri.joinPath(resourceDir, `${resourceName}.php`);
+    await vscode.workspace.fs.writeFile(resourceUri, Buffer.from(resourceCode, 'utf8'));
+
+    // Create Requests directory and file
+    const requestDir = vscode.Uri.joinPath(ws, 'app', 'Http', 'Requests');
+    await vscode.workspace.fs.createDirectory(requestDir);
+    const requestUri = vscode.Uri.joinPath(requestDir, `${requestClassName}.php`);
+    await vscode.workspace.fs.writeFile(requestUri, Buffer.from(requestCode, 'utf8'));
+    
+
+    vscode.window.showInformationMessage(`${resourceName}.php created in app/Http/Resources and ${requestClassName}.php created in app/Http/Requests (from ${chosenOption.provider})`);
+
+    // Open the resource file first
+    const resourceDoc = await vscode.workspace.openTextDocument(resourceUri);
+    await vscode.window.showTextDocument(resourceDoc);
   });
 
   context.subscriptions.push(disposable);

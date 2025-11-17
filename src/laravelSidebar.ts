@@ -43,7 +43,6 @@ export class LaravelSidebarProvider implements vscode.WebviewViewProvider {
     const buttons = [
       { name: "selectProvider", label: "Select AI" },
       { name: "askSelection", label: "Ask AI" },
-      { name: "triggerAICompletion", label: "Trigger Completion" },
       { name: "insertAICode", label: "Insert Code" },
       { name: "generateController", label: "Generate Controller" },
       { name: "generateModel", label: "Generate Model & Migration" },
@@ -52,10 +51,7 @@ export class LaravelSidebarProvider implements vscode.WebviewViewProvider {
         name: "convertToResourceController",
         label: "Convert to Resource Controller",
       },
-      { name: "generateApiResource", label: "Generate API Resource & Request" },
       { name: "writeValidationRules", label: "Write Validation Rules" },
-      { name: "fixLaravelError", label: "Fix Laravel Error" },
-      { name: "testProviders", label: "Test AI Providers" },
     ];
 
     const buttonsHtml = buttons
@@ -630,10 +626,19 @@ Please provide ONLY the complete, working code without any explanations or markd
   }
 
   private async handleCommand(name: string) {
+    // The sidebar should not trigger certain actions directly.
+    // In particular, prevent the sidebar from invoking the Test AI Providers command.
+    if (name === 'testProviders') {
+      // Inform the user if this action is attempted from the sidebar (the action was removed).
+      vscode.window.showInformationMessage('The "Test AI Providers" action is not available from the sidebar. Use the Command Palette if needed.');
+      return;
+    }
+
     if (!(await isLaravelWorkspace())) {
       vscode.window.showErrorMessage("Not a Laravel workspace.");
       return;
     }
+
     const provider = await this.pm.getDefaultProvider();
     if (!provider) {
       vscode.window.showErrorMessage("No AI provider configured.");
